@@ -13,3 +13,5 @@ What helps most, in this order:
 **Changes to the code:** a pull request. The tests run by themselves on Linux and Windows (`python machine/test.py`). `vm.py` and `vm.ps1` must keep saying the same thing. A new niche or a new value of a part is a pull request on `rules.json`: say what it means and show two posts that need it.
 
 **A post that should not be here** (yours, or somebody's who is under 18): an issue called `remove: <code>`. No reason needed.
+
+**The keepers** (`machine/keepers.json`) can put packets in `inbox/` instead of opening an issue. The test is the same, the answer is in the log of the run.

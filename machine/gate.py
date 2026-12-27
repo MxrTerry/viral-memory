@@ -2,7 +2,7 @@
 """The gate. It runs on GitHub, never on anybody's computer: reads the open issues called "memory: <niche>", tests every
 packet, adds what passes, forgets what is old, writes memory/ again and answers. Text from an issue is only ever parsed as
 JSON and compared with rules.json: it is never run, never put in a shell, never printed back."""
-import collections, datetime, hashlib, json, os, re, subprocess, sys, time, urllib.error, urllib.request
+import collections, datetime, glob, hashlib, json, os, re, subprocess, sys, time, urllib.error, urllib.request
 
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..')
 sys.path.insert(0, os.path.join(ROOT, 'skills', 'viral-memory', 'scripts'))
@@ -266,6 +266,11 @@ def main():
             issues.append({'number': q['number'], 'user': u, 'since': born[u], 'body': q['body']})
         if len(got) < 100:
             break
+    box = sorted(glob.glob(os.path.join(ROOT, 'inbox', '*.json')))  # only who can write in this repository can put a file here; the test is the same
+    for p in box:
+        with open(p, encoding='utf-8-sig') as f:
+            issues.append({'number': None, 'user': min(trusted_ids), 'since': datetime.date(2000, 1, 1), 'body': f.read()})
+        os.remove(p)
     answers, changed, N = work(issues, trusted_ids, ledger, today, on_youtube)
     last = vm.as_day(before.get('cleaned'))
     days = (today - last).days if last else 0
@@ -274,7 +279,7 @@ def main():
         if n in N or clean and os.path.exists(path(n)):
             d = prune(N.get(n) or load(n), today, days if clean else 0)
             dump(path(n), d)
-    if changed or clean:
+    if changed or clean or box:
         ask = before.get('ask', 1)
         if clean and last or len(issues) >= 100:
             ask = thermostat(ask, sum(v for k, v in led.get('packets', {}).items() if len(k) == 8) / max(1, days), len(issues))
@@ -286,7 +291,7 @@ def main():
         run = lambda *c: subprocess.run(c, cwd=ROOT, check=True)
         run('git', 'config', 'user.name', 'github-actions[bot]')
         run('git', 'config', 'user.email', '41898282+github-actions[bot]@users.noreply.github.com')
-        run('git', 'add', 'memory')
+        run('git', 'add', '-A', 'memory', *(['inbox'] if box else []))
         if subprocess.run(['git', 'diff', '--cached', '--quiet'], cwd=ROOT).returncode:
             run('git', 'commit', '-q', '-m', 'The memory learns: ' + ', '.join(sorted(changed)) if changed else 'The memory is weighed again')
             for i in range(3):
@@ -297,6 +302,9 @@ def main():
                 sys.exit('not pushed: the issues stay open and the next run takes them')
     for number, text in answers:  # answered only when what they say is true
         good = not text.startswith('Not added')
+        if number is None:
+            print('inbox: ' + text.split('\n\n')[0])
+            continue
         try:
             if not good or len(issues) <= 40:  # many in the queue: those that entered are only closed
                 api('POST', '/repos/%s/issues/%d/comments' % (repo, number), {'body': text})
