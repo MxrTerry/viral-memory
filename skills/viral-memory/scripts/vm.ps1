@@ -120,7 +120,7 @@ function Read-Niche([string]$name){
 function Get-Mine { $p=Join-Path $my 'mine.json'; if(Test-Path $p){ try{ $m=Read-Table $p; return @{ draws=@($m.draws | Where-Object { $_ }) } }catch{} }; return @{ draws=@() } }
 function Get-Settings { $p=Join-Path $my 'settings.json'; if(Test-Path $p){ return Read-Table $p }; return @{ share='ask' } }
 function Get-Link([string]$post){ $k,$i=$post.Split(':',2); return $RULES.platforms[$k].url.Replace('{id}',$i) }
-function Get-Numbers($r){ $q=Get-Ratio $r; $n='{0:N0} {1}' -f $r.count,$r.of; $n+=if($q){ ', {0:N1} times what its author usually has' -f $q }else{ ', not compared with its author' }; return "$n, $($r.age) days old when seen on $($r.seen), $(if(Test-Sure $r){ 'seen by two or more' }else{ 'seen by one person only' })" }
+function Get-Numbers($r){ $q=Get-Ratio $r; $n='{0:N0} {1}' -f $r.count,$r.of; $n+=if($q){ ', {0:N1} times what its author usually has' -f $q }else{ ', not compared with its author' }; return "$n, $($r.age) days old when seen on $($r.seen), $(if(Test-Sure $r){ 'confirmed' }else{ 'seen by one person only' })" }
 
 # ---------------------------------------------------------------- the draw
 function Get-Gamma([double]$k){ if($k -lt 1){ return (Get-Gamma ($k+1))*[math]::Pow([math]::Max($rng.NextDouble(),1e-12),1/$k) }; $d=$k-1/3; $c=1/[math]::Sqrt(9*$d); while($true){ $x=[math]::Sqrt(-2*[math]::Log([math]::Max($rng.NextDouble(),1e-12)))*[math]::Cos(2*[math]::PI*$rng.NextDouble()); $v=[math]::Pow(1+$c*$x,3); if($v -gt 0 -and [math]::Log([math]::Max($rng.NextDouble(),1e-12)) -lt .5*$x*$x+$d-$d*$v+$d*[math]::Log($v)){ return $d*$v } } }
@@ -161,10 +161,10 @@ if('show','draw','job' -contains $Command -and @($RULES.niches.Keys) -cnotcontai
 switch($Command){
   'niches' {
     $a=Read-Memory 'index.json'; "Viral Memory, $($a.where)"
-    foreach($n in ($RULES.niches.Keys | Sort-Object)){ $k=if($a.d -and $a.d.niches -is [hashtable] -and $a.d.niches[$n] -is [hashtable]){ $a.d.niches[$n] }else{ @{} }; $v=@('hits','misses','sure' | ForEach-Object { if(Test-Number $k[$_] 0 9999){ $k[$_] }else{ 0 } }); '{0,-20} {1,3} held, {2,3} did not, {3,3} seen twice  {4}' -f $n,$v[0],$v[1],$v[2],$RULES.niches[$n] }
+    foreach($n in ($RULES.niches.Keys | Sort-Object)){ $k=if($a.d -and $a.d.niches -is [hashtable] -and $a.d.niches[$n] -is [hashtable]){ $a.d.niches[$n] }else{ @{} }; $v=@('hits','misses','sure' | ForEach-Object { if(Test-Number $k[$_] 0 9999){ $k[$_] }else{ 0 } }); '{0,-20} {1,3} held, {2,3} did not, {3,3} confirmed  {4}' -f $n,$v[0],$v[1],$v[2],$RULES.niches[$n] }
   }
   'show' {
-    $N=Read-Niche $Niche; $b=Get-Base $N.genes; "$Niche, updated $(if($N.updated){ $N.updated }else{ 'never' }), $($N.where). $($N.posts.Count) posts. Of those that held or did not, $([math]::Round($b*100))% held."
+    $N=Read-Niche $Niche; $b=Get-Base $N.genes; $n1=@($N.posts | Where-Object { (Get-Verdict $_) -eq 'hit' }).Count; $n2=@($N.posts | Where-Object { (Get-Verdict $_) -eq 'miss' }).Count; "$Niche, updated $(if($N.updated){ $N.updated }else{ 'never' }), $($N.where). $n1 held, $n2 did not.$(if([math]::Min($n1,$n2) -lt 3){ ' FEW: read the percentages below as a guess.' })"
     foreach($s in $SLOTS){ $best=@($N.genes[$s].Keys | ForEach-Object { $c=$N.genes[$s][$_]; [pscustomobject]@{ v=$_; q=(2*$b+$c[0])/(2+$c[0]+$c[1]); c=$c } } | Sort-Object @{e='q';Descending=$true},@{e='v';Descending=$true} | Select-Object -First 3); '  {0,-8} {1}' -f $s,$(if($best.Count){ ($best | ForEach-Object { "$($_.v) $([math]::Round($_.q*100))% ($(Get-Mood $_.c)$(if(Test-Crowded $N.uses $s $_.v){ ', crowded' }))" }) -join '; ' }else{ 'nothing yet' }) }
     $N.posts | Where-Object { (Get-Verdict $_) -eq 'hit' } | Sort-Object { $q=Get-Ratio $_; if(-not $q){ $q=3 }; -(Get-Weight $_)*[math]::Log(1+$q,2) } | Select-Object -First 5 | ForEach-Object { "  held: $(Get-Link $_.post)  $(Get-Numbers $_)" }
     'Few posts and no promise: these numbers say what held strangers before, not what will.'

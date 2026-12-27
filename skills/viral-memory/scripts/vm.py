@@ -315,7 +315,7 @@ def numbers(r):
     q = ratio(r)
     n = '%s %s' % (format(r['count'], ','), r['of'])
     n += ', %.1f times what its author usually has' % q if q else ', not compared with its author'
-    return n + ', %d days old when seen on %s, %s' % (r['age'], r['seen'], 'seen by two or more' if sure(r) else 'seen by one person only')
+    return n + ', %d days old when seen on %s, %s' % (r['age'], r['seen'], 'confirmed' if sure(r) else 'seen by one person only')
 
 
 # ---------------------------------------------------------------- the draw
@@ -401,12 +401,13 @@ def main():
         for n, t in R['niches'].items():
             k = ((d or {}).get('niches') or {}).get(n) or {}
             f = lambda x: k[x] if number(k.get(x), 0, 9999) else 0
-            print('%-20s %3d held, %3d did not, %3d seen twice  %s' % (n, f('hits'), f('misses'), f('sure'), t))
+            print('%-20s %3d held, %3d did not, %3d confirmed  %s' % (n, f('hits'), f('misses'), f('sure'), t))
 
     elif o.command == 'show':
         N, where = safe_niche(o.niche, R, today)
         T, b = N['genes'], base(N['genes'])
-        print('%s, updated %s, %s. %d posts. Of those that held or did not, %d%% held.' % (o.niche, N['updated'] or 'never', where, len(N['posts']), round(b * 100)))
+        n = [sum(verdict(r, R) == v for r in N['posts']) for v in ('hit', 'miss')]
+        print('%s, updated %s, %s. %d held, %d did not.%s' % (o.niche, N['updated'] or 'never', where, n[0], n[1], '' if min(n) >= 3 else ' FEW: read the percentages below as a guess.'))
         for s in SLOTS:
             best = sorted(((2 * b + c[0]) / (2 + c[0] + c[1]), v, c) for v, c in T[s].items())[::-1][:3]
             print('  %-8s %s' % (s, '; '.join('%s %d%% (%s%s)' % (v, round(q * 100), mood(c), ', crowded' if crowded(N['uses'], s, v) else '') for q, v, c in best) or 'nothing yet'))

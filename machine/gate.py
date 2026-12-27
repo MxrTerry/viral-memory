@@ -159,12 +159,13 @@ def thermostat(ask, a_day, waiting):
 
 def board(I):
     """memory/README.md: the same numbers for people."""
-    out = ['# What the memory knows now', '', 'Written by the machine on %s. %d accounts have seen what is in here. **Held** = at least 3 times what its author usually has.' % (I['updated'], I['people']), '',
+    out = ['# What the memory knows now', '', 'Written by the machine on %s. Accounts that have given to it: %d. **Held** = at least 3 times what its author usually has.' % (I['updated'], I['people']), '',
            '| Niche | Held | Did not | Sure | Opening that holds most | What keeps them there | Last news |', '|---|---|---|---|---|---|---|']
-    for n in sorted(R['niches']):
+    none = []
+    for n in sorted(R['niches'], key=lambda n: (-(I['niches'].get(n) or {}).get('hits', 0), n)):
         k = I['niches'].get(n)
         if not k or not k['hits'] + k['misses']:
-            out.append('| %s | | | | *nobody yet: be the first* | | |' % n)
+            none.append('`%s`' % n)
             continue
         N, best = load(n), []
         for s in ('opening', 'engine'):
@@ -172,7 +173,9 @@ def board(I):
             top = sorted(((2 * b + c[0]) / (2 + c[0] + c[1]), v, c) for v, c in T.items() if c[0])
             best.append('%s (%s)' % (top[-1][1], vm.mood(top[-1][2])) if top else '')
         out.append('| [%s](niches/%s.json) | %d | %d | %d | %s | %s | %s |' % (n, n, k['hits'], k['misses'], k['sure'], best[0], best[1], k['updated']))
-    return '\n'.join(out + ['', 'These numbers say what held strangers before. They do not promise anything about the next video.', ''])
+    if none:
+        out += ['', '**Still empty, be the first:** ' + ', '.join(none)]
+    return '\n'.join(out + ['', '*Sure* = confirmed by a second account or by a keeper of this repository.', '', 'These numbers say what held strangers before. They do not promise anything about the next video.', ''])
 
 
 # ---------------------------------------------------------------- GitHub

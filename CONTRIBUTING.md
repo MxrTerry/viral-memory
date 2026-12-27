@@ -10,6 +10,6 @@ What helps most, in this order:
 3. **A pair**: one post that held and one that did not, by the same author.
 4. A niche that is still empty.
 
-**Changes to the code:** a pull request. The tests run by themselves on Linux, Mac and Windows (`python machine/test.py`). `vm.py` and `vm.ps1` must keep saying the same thing. A new niche or a new value of a part is a pull request on `rules.json`: say what it means and show two posts that need it.
+**Changes to the code:** a pull request. The tests run by themselves on Linux and Windows (`python machine/test.py`). `vm.py` and `vm.ps1` must keep saying the same thing. A new niche or a new value of a part is a pull request on `rules.json`: say what it means and show two posts that need it.
 
 **A post that should not be here** (yours, or somebody's who is under 18): an issue called `remove: <code>`. No reason needed.

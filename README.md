@@ -70,7 +70,7 @@ That is the right question. The gate accepts only a closed list of fields; text 
 
 ## The seven parts of a video
 
-`opening` · `engine` (what keeps them after second 3) · `pace` · `letters` · `sound` · `camera` · `ending`: each with a short list of values, in [rules.json](skills/viral-memory/rules.json). 24 niches, from `food-cooking` to `science-nature`.
+`opening` · `engine` (what keeps them after second 3) · `pace` · `letters` · `sound` · `camera` · `ending`: each with a short list of values, in [rules.json](skills/viral-memory/rules.json). 24 niches, from `food-cooking` to `science-learning`.
 
 ## A private one for your team
 

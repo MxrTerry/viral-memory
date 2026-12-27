@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """The tests of the memory: what is good enters, what is false or hostile does not, it stays small, it stays varied.
-Runs on GitHub at each change, on Linux, Mac and Windows; on Windows vm.ps1 is compared with vm.py on the same cases."""
+Runs on GitHub at each change, on Linux and Windows; vm.ps1 is compared with vm.py on the same cases."""
 import copy, datetime, glob, json, os, random, shutil, subprocess, sys, tempfile, time
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -116,7 +116,7 @@ gate.prune(O, T0)
 gate.dump(gate.path('craft-making'), O)
 gate.dump(os.path.join(gate.MEM, 'index.json'), gate.index(T0, T0.isoformat()))
 B = gate.board(gate.index(T0, T0.isoformat()))
-ok('the page for people has every niche', B.count('\n| ') == len(R['niches']) + 1 and 'food-cooking.json' in B, B.count('\n| '))
+ok('the page for people has every niche', all(n in B for n in R['niches']) and 'food-cooking.json' in B)
 D = [vm.draw(E, [('craft-making', O)], [], R, T0, random.Random(i), 'fresh') for i in range(1000)]
 D = [tuple(d['genes'][s] for s in vm.SLOTS) for d in D]
 most = max(D.count(x) for x in set(D))
