@@ -168,7 +168,7 @@ for name, cmd in tools:
     if name == 'vm.py':
         first = show[1]
     else:
-        key = lambda s: sorted(x.split(' (')[0].strip() for l in s.splitlines() if l.startswith('  opening') for x in l[11:].split(';'))
+        key = lambda s: [sorted(x.split(' (')[0].split()[-1] for x in l[11:].split(';')) for l in s.splitlines() if l[2:10].strip() in vm.SLOTS]
         ok('the two tools give the same numbers', key(first) == key(show[1]), (key(first), key(show[1])))
     d = run(cmd, 'draw', '-Niche', 'food-cooking', '-Out', os.path.join(TMP, name), '-Seed', '5')
     j = vm.load_json(os.path.join(TMP, name, 'recipe.json')) if d[0] == 0 else {}

@@ -165,7 +165,7 @@ switch($Command){
   }
   'show' {
     $N=Read-Niche $Niche; $b=Get-Base $N.genes; "$Niche, updated $(if($N.updated){ $N.updated }else{ 'never' }), $($N.where). $($N.posts.Count) posts. Of those that held or did not, $([math]::Round($b*100))% held."
-    foreach($s in $SLOTS){ $best=@($N.genes[$s].Keys | ForEach-Object { $c=$N.genes[$s][$_]; [pscustomobject]@{ v=$_; q=(2*$b+$c[0])/(2+$c[0]+$c[1]); c=$c } } | Sort-Object q -Descending | Select-Object -First 3); '  {0,-8} {1}' -f $s,$(if($best.Count){ ($best | ForEach-Object { "$($_.v) $([math]::Round($_.q*100))% ($(Get-Mood $_.c)$(if(Test-Crowded $N.uses $s $_.v){ ', crowded' }))" }) -join '; ' }else{ 'nothing yet' }) }
+    foreach($s in $SLOTS){ $best=@($N.genes[$s].Keys | ForEach-Object { $c=$N.genes[$s][$_]; [pscustomobject]@{ v=$_; q=(2*$b+$c[0])/(2+$c[0]+$c[1]); c=$c } } | Sort-Object @{e='q';Descending=$true},@{e='v';Descending=$true} | Select-Object -First 3); '  {0,-8} {1}' -f $s,$(if($best.Count){ ($best | ForEach-Object { "$($_.v) $([math]::Round($_.q*100))% ($(Get-Mood $_.c)$(if(Test-Crowded $N.uses $s $_.v){ ', crowded' }))" }) -join '; ' }else{ 'nothing yet' }) }
     $N.posts | Where-Object { (Get-Verdict $_) -eq 'hit' } | Sort-Object { $q=Get-Ratio $_; if(-not $q){ $q=3 }; -(Get-Weight $_)*[math]::Log(1+$q,2) } | Select-Object -First 5 | ForEach-Object { "  held: $(Get-Link $_.post)  $(Get-Numbers $_)" }
     'Few posts and no promise: these numbers say what held strangers before, not what will.'
   }

@@ -277,7 +277,7 @@ def read(name, R):
     return None, 'nothing is known yet'
 
 
-def ask(R):
+def appetite(R):
     d, _ = read('index.json', R)
     a = d.get('ask') if isinstance(d, dict) else 1
     return a if number(a, .02, 1, False) else 1
@@ -447,7 +447,7 @@ def main():
                 json.dump(d, f, indent=1)
             print('written: ' + os.path.join(o.out, 'recipe.json'))
 
-    elif o.command == 'job' and random.random() > ask(R):
+    elif o.command == 'job' and random.random() > appetite(R):
         print('NOTHING today: more people are giving than the memory can digest. Go on with the film.')
 
     elif o.command == 'job':
