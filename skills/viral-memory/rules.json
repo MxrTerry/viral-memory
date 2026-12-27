@@ -30,14 +30,14 @@
   "genes": {
     "opening": {
       "result-first": "the finished thing is there on the first frame",
-      "claim-sounds-wrong": "a statement that seems a mistake, over the picture that proves it",
+      "claim-sounds-wrong": "a statement that seems a mistake",
       "impossible-picture": "something the eye cannot explain",
       "mid-action": "a movement already half done",
       "question-asked": "a question, said or written, about what is in the picture",
       "number-promised": "how many things are coming",
       "wall-of-results": "many finished things at once",
       "mistake-shown": "something going wrong",
-      "direct-address": "a person looks at you and speaks to you",
+      "direct-address": "a person looks at you and speaks to you, and the sentence is none of the others",
       "before-state": "the poor, dirty or empty version first",
       "text-alone": "only words",
       "strange-sound": "a sound you must find the source of"
@@ -55,6 +55,7 @@
       "evidence-page": "a claim, then the proof laid out for you to check",
       "hidden-detail": "something was in the picture all along",
       "day-followed": "a stretch of time with somebody",
+      "tour": "room after room, place after place",
       "opinion-told": "one person says what they think, with nothing to check"
     },
     "pace": {
@@ -78,7 +79,7 @@
       "chat-bubbles": "messages or a prompt being typed"
     },
     "sound": {
-      "voice-first-second": "somebody speaks at once",
+      "voice-first-second": "somebody speaks at once, at a normal speed",
       "voice-fast": "more than 3.3 words a second",
       "voice-calm": "less than 2.6 words a second",
       "music-led": "music carries it, no voice or little",

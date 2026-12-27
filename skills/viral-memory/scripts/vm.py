@@ -338,7 +338,7 @@ def link(post, R):
 def numbers(r):
     q = ratio(r)
     n = '%s %s' % (format(r['count'], ','), r['of'])
-    n += ', %.1f times what its author usually has' % q if q else ', not compared with its author'
+    n += ', %s times what its author usually has' % ('more than 100' if q > 100 else '%.1f' % q) if q else ', not compared with its author'
     return n + ', %d days old when seen on %s, %s' % (r['age'], r['seen'], 'confirmed' if sure(r) else 'seen by one person only')
 
 
@@ -433,8 +433,8 @@ def main():
         n = [sum(verdict(r, R) == v for r in N['posts']) for v in ('hit', 'miss')]
         print('%s, updated %s, %s. %d held, %d did not.%s' % (o.niche, N['updated'] or 'never', where, n[0], n[1], '' if min(n) >= 3 else ' FEW: read the percentages below as a guess.'))
         for s in SLOTS:
-            best = sorted(((2 * b + c[0]) / (2 + c[0] + c[1]), v, c) for v, c in T[s].items())[::-1][:3]
-            print('  %-8s %s' % (s, '; '.join('%s %d%% (%s%s)' % (v, round(q * 100), mood(c), ', crowded' if crowded(N['uses'], s, v) else '') for q, v, c in best) or 'nothing yet'))
+            best = sorted(((2 * b + c[0]) / (2 + c[0] + c[1]), v, c) for v, c in T[s].items() if c[0])[::-1][:3]
+            print('  %-8s %s%s' % (s, '; '.join('%s %d%% (%s%s)' % (v, round(q * 100), mood(c), ', crowded' if crowded(N['uses'], s, v) else '') for q, v, c in best) or 'nothing yet', '   did not hold: ' + ', '.join(sorted(v for v, c in T[s].items() if not c[0])) if any(not c[0] for c in T[s].values()) else ''))
         c = proofs(N['posts'], R)
         if sum(c):
             print('  proof    the first picture already shows what the words claim: yes, %d held and %d did not; no, %d held and %d did not' % tuple(c))
