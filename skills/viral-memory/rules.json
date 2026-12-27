@@ -56,6 +56,7 @@
       "hidden-detail": "something was in the picture all along",
       "day-followed": "a stretch of time with somebody",
       "tour": "room after room, place after place",
+      "performance": "a skill, a dance, an act done so well that you watch it for itself",
       "opinion-told": "one person says what they think, with nothing to check"
     },
     "pace": {
@@ -69,11 +70,11 @@
     },
     "letters": {
       "none": "nothing written",
-      "title-first-frame": "a title that is there at once and stays",
+      "title-first-frame": "a title that is there at once",
       "big-capitals": "few huge words",
       "around-the-body": "words broken around the person or the thing",
       "handwritten": "writing by hand",
-      "words-spoken": "the voice written word by word",
+      "words-spoken": "the voice, or the song, written word by word",
       "labels-on-things": "names or numbers attached to objects",
       "counter": "a number, bar or list that advances",
       "chat-bubbles": "messages or a prompt being typed"
