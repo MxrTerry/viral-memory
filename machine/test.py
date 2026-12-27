@@ -130,6 +130,7 @@ C = gate.empty()
 for k in range(12):
     gate.merge(C, pk(row(1), row(2, genes=dict(row(2)['genes'], sound='no-voice'))), 'kk', True, T0)
 gate.merge(C, pk(row(3)), 'only', False, T0)
+gate.prune(C, T0)
 u = {i: vm.draw(C, [], [], R, T0, random.Random(i)) for i in range(60)}
 ok('words of one person alone are not shown', all(not d['beats'] and not d['why'] for d in u.values() if d['post'] == row(3)['post']) and any(d['beats'] for d in u.values()))
 

@@ -226,8 +226,8 @@ def add_up(rows, results, R, today):
 
 
 def base(T):
-    h = sum(c[0] for c in T['opening'].values())
-    m = sum(c[1] for c in T['opening'].values())
+    h = sum(c[0] for c in T.get('opening', {}).values())
+    m = sum(c[1] for c in T.get('opening', {}).values())
     return min(.8, max(.2, h / (h + m))) if h + m else .5
 
 
