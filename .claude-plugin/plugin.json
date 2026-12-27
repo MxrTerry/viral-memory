@@ -1,0 +1,9 @@
+{
+  "name": "viral-memory",
+  "description": "Finds what is viral in your niche, takes it apart, draws a recipe nobody else has, and gives what it learns back to everybody",
+  "author": { "name": "MxrTerry", "url": "https://github.com/MxrTerry" },
+  "homepage": "https://github.com/MxrTerry/viral-memory",
+  "repository": "https://github.com/MxrTerry/viral-memory",
+  "license": "MIT",
+  "keywords": ["video", "trends", "viral", "reels", "tiktok", "shorts", "hooks"]
+}

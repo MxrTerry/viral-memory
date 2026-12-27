@@ -1,0 +1,14 @@
+{
+  "name": "viral-memory",
+  "description": "One shared public memory of what holds people in short videos right now, niche by niche",
+  "owner": { "name": "MxrTerry", "url": "https://github.com/MxrTerry" },
+  "plugins": [
+    {
+      "name": "viral-memory",
+      "source": "./",
+      "description": "Finds what is viral in your niche, takes it apart, draws a recipe nobody else has, and gives what it learns back to everybody",
+      "category": "marketing",
+      "tags": ["video", "trends", "reels", "tiktok", "shorts", "hooks"]
+    }
+  ]
+}

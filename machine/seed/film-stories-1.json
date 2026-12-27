@@ -1,0 +1,6 @@
+{ "format": 1, "niche": "film-stories", "posts": [
+  { "post": "ig:DgV41vFs3IW", "topic": "directing", "seen": "2026-12-27", "age": 28, "of": "views", "count": 463000, "usual": 67100, "sends": 2879, "comments": 119, "seconds": 137.9, "depth": "measured", "named": 0.9,
+    "genes": { "opening": "claim-sounds-wrong", "engine": "evidence-page", "pace": "fast-then-still", "letters": "around-the-body", "sound": "voice-fast", "camera": "drawn", "ending": "reveal" },
+    "beats": [[0, "a film shot fills the screen, already moving, huge narrow words open around the body"], [1.1, "hard cut on a small hit, a face very near, the claim goes on"], [2.9, "hard cut, two short words turn the claim over"], [4, "hard cut, the claim ends and stays .8 seconds"], [5.8, "a still portrait, the sound falls"], [6.9, "the film shrinks to a frame above, a drawn plan opens below, the page lights up"], [7.3, "one shot of 27 seconds: a cone in the plan turns together with the film above"], [43, "the plan comes nearer for the detail that decides"], [101, "the plan comes nearer again, the last details are read"]],
+    "why": "it accuses a master of an error, then lets you check the proof with your own eyes" }
+] }

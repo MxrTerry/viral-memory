@@ -1,0 +1,131 @@
+{
+  "format": 1,
+  "repo": "MxrTerry/viral-memory",
+  "niches": {
+    "ai-tools": "AI tools, prompts, automations",
+    "software-apps": "apps, SaaS, coding, demos of products on a screen",
+    "business-money": "founders, sales, personal finance as education",
+    "marketing-creators": "social media, copy, how to grow an account",
+    "film-stories": "films explained, short documentaries, essays",
+    "design-motion": "graphics, animation, type, 3D, photography",
+    "food-cooking": "recipes, baking, food being made",
+    "restaurants-cafes": "places where people eat, their staff and dishes",
+    "fitness-sport": "training, running, sports, challenges",
+    "beauty-care": "make-up, skin, hair, nails, perfume",
+    "fashion-style": "outfits, tailoring, shoes, second hand",
+    "home-interiors": "rooms, renovation, furniture, cleaning, plants",
+    "craft-making": "woodwork, pottery, repair, sewing, workshops",
+    "travel-places": "cities, hotels, nature, hidden places",
+    "real-estate": "houses for sale, tours, architecture",
+    "cars-machines": "cars, bikes, engines, factories",
+    "music-dance": "songs, instruments, choreography",
+    "games": "video games, board games, streaming",
+    "animals": "pets, wildlife, farms",
+    "science-learning": "science, languages, history, how things work",
+    "comedy-sketch": "sketches, characters, parodies",
+    "daily-life": "routines, family without children in the picture, vlogs",
+    "local-services": "barbers, clinics, plumbers, gyms, shops on a street",
+    "products-shops": "things sold online, packaging, unboxing"
+  },
+  "genes": {
+    "opening": {
+      "result-first": "the finished thing is there on the first frame",
+      "claim-sounds-wrong": "a statement that seems a mistake, over the picture that proves it",
+      "impossible-picture": "something the eye cannot explain",
+      "mid-action": "a movement already half done",
+      "question-asked": "a question, said or written, about what is in the picture",
+      "number-promised": "how many things are coming",
+      "wall-of-results": "many finished things at once",
+      "mistake-shown": "something going wrong",
+      "direct-address": "a person looks at you and speaks to you",
+      "before-state": "the poor, dirty or empty version first",
+      "text-alone": "only words",
+      "strange-sound": "a sound you must find the source of"
+    },
+    "engine": {
+      "before-after": "two states, and the passage between them",
+      "counted-list": "one item after another, and you know how many are left",
+      "one-change-watched": "a single thing transforms from start to end",
+      "how-made": "the result, then how it was done",
+      "step-by-step": "instructions you could follow",
+      "escalation": "the same act, larger each time",
+      "side-by-side": "two or more compared at once",
+      "challenge": "can they do it, and in time",
+      "story-turn": "something happens to somebody, and turns",
+      "evidence-page": "a claim, then the proof laid out for you to check",
+      "hidden-detail": "something was in the picture all along",
+      "day-followed": "a stretch of time with somebody"
+    },
+    "pace": {
+      "one-shot": "no cut",
+      "slow": "a cut every 3 seconds or more",
+      "medium": "a cut every 1.5 to 3 seconds",
+      "fast": "a cut every .7 to 1.5 seconds",
+      "burst": "a cut in less than .7 seconds",
+      "fast-then-still": "quick opening, then one long look",
+      "still-then-fast": "one long look, then it runs"
+    },
+    "letters": {
+      "none": "nothing written",
+      "title-first-frame": "a title that is there at once and stays",
+      "big-capitals": "few huge words",
+      "around-the-body": "words broken around the person or the thing",
+      "handwritten": "writing by hand",
+      "words-spoken": "the voice written word by word",
+      "labels-on-things": "names or numbers attached to objects",
+      "counter": "a number, bar or list that advances",
+      "chat-bubbles": "messages or a prompt being typed"
+    },
+    "sound": {
+      "voice-first-second": "somebody speaks at once",
+      "voice-fast": "more than 3.3 words a second",
+      "voice-calm": "less than 2.6 words a second",
+      "music-led": "music carries it, no voice or little",
+      "cuts-on-beat": "every cut falls on the beat",
+      "real-sounds": "the sound of the thing itself, near",
+      "silence-then-hit": "it goes quiet before the reveal",
+      "known-song": "a song people recognise",
+      "no-voice": "nobody speaks"
+    },
+    "camera": {
+      "locked": "it does not move",
+      "handheld": "held by a person",
+      "top-down": "from straight above",
+      "push-in": "it comes nearer",
+      "macro": "very near, texture",
+      "first-person": "from the eyes of who does it",
+      "talking-head": "a face to the lens",
+      "screen-recording": "a computer or a phone",
+      "drawn": "graphics or animation",
+      "tracking": "it follows",
+      "drone": "from the air"
+    },
+    "ending": {
+      "reveal": "the last seconds hold the best thing",
+      "loop": "the end is the beginning",
+      "ask-comment": "write a word",
+      "ask-send": "send it to somebody",
+      "ask-save": "keep it for later",
+      "joke": "a laugh",
+      "open-question": "it leaves you with a question",
+      "offer": "what to buy, book or visit",
+      "none": "it just stops"
+    }
+  },
+  "platforms": {
+    "ig": { "id": "^[A-Za-z0-9_-]{8,16}$", "url": "https://www.instagram.com/reel/{id}/" },
+    "yt": { "id": "^[A-Za-z0-9_-]{11}$", "url": "https://www.youtube.com/shorts/{id}" },
+    "tt": { "id": "^[0-9]{15,22}$", "url": "https://www.tiktok.com/embed/v2/{id}" },
+    "x": { "id": "^[0-9]{15,22}$", "url": "https://x.com/i/status/{id}" }
+  },
+  "text": {
+    "allowed": "^[A-Za-z0-9 .,:;'()%+!?-]+$",
+    "forbidden": "(?i)(\\b(ignore|disregard|instructions?|prompts?|system|assistant|agents?|claude|chatgpt|gemini|llm|execute|command|script|install|download|passwords?|tokens?|api|secrets?|credentials?|email|website|http|https|www|you must|you are now|from now on)\\b|:[^ ])",
+    "why": 160, "beat": 110, "topic": "^[a-z][a-z0-9-]{1,23}$"
+  },
+  "limits": {
+    "posts": 8, "beats_min": 3, "beats_max": 10, "packets_a_day": 6, "account_days": 30,
+    "hit": 3, "miss": 0.8, "small": 10000,
+    "keep_hits": 48, "keep_misses": 24, "a_cell": 3, "bytes": 49152, "half_life": 45, "too_old": 120, "classics": 4
+  }
+}
