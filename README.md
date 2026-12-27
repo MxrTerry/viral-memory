@@ -44,7 +44,7 @@ In the tests, 1,000 people asking for the same niche on the same day get hundred
 
 ## Why it stays good
 
-| | |
+| What it does | Why |
 |---|---|
 | **It counts failures** | A list of hits teaches superstition. Here every hit is asked together with a post by the *same author* that did not work |
 | **It compares with the author** | 40,000 views are a triumph for one person and a failure for another. A post "held" when it did 3 times what its author usually does |

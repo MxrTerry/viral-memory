@@ -19,7 +19,7 @@ $utf=New-Object Text.UTF8Encoding $false
 $base=$env:USERPROFILE; if(-not $base){ $base=$HOME }; if($env:VM_HOME){ $base=$env:VM_HOME }
 $my=Join-Path $base '.viral-memory'
 $SLOTS='opening','engine','pace','letters','sound','camera','ending'
-$ROW='post','topic','seen','age','of','count','usual','sends','comments','seconds','depth','genes','named','beats','why','gone'
+$ROW='post','topic','seen','age','of','count','usual','sends','comments','seconds','depth','genes','named','proof','beats','why','gone'
 $rng=if($Seed){ New-Object Random $Seed }else{ New-Object Random }
 
 function Stop-Here([string]$m){ [Console]::Out.WriteLine($m); exit 1 }
@@ -30,6 +30,7 @@ function Save-Table([string]$p,$o,[switch]$Small){ [void][IO.Directory]::CreateD
 
 $RULES=$null; foreach($p in '..\rules.json','..\library\vm-rules.json'){ $q=Join-Path $PSScriptRoot $p; if(Test-Path $q){ $RULES=Read-Table $q; break } }; if(-not $RULES){ Stop-Here 'rules.json is missing: download the skill again' }
 $LIM=$RULES.limits; $today=(Get-Date).Date
+$SILENT='no usual number, or between .8 and 3 times it, or too few views, or a miss younger than 7 days. Leave it out'
 
 # ---------------------------------------------------------------- what may enter, and what may be read
 function Test-Number($v,[double]$low,[double]$high,[switch]$Part){ if($v -is [int] -or $v -is [long]){ return ($v -ge $low -and $v -le $high) }; if($Part -and ($v -is [double] -or $v -is [decimal] -or $v -is [single])){ return (-not [double]::IsNaN($v) -and $v -ge $low -and $v -le $high) }; return $false }
@@ -37,7 +38,7 @@ function Get-Day($s){ if($s -isnot [string] -or $s -notmatch '^\d{4}-\d\d-\d\d$'
 function Test-Words($s,[int]$most){
   if($s -isnot [string] -or $s.Length -lt 3 -or $s.Length -gt $most){ return "must be 3 to $most characters" }
   if($s -cnotmatch $RULES.text.allowed -or $s.Contains("`n")){ return 'holds a character that is not allowed: plain English letters, numbers and . , : ; ( ) % + ! ? - only' }
-  if($s -match $RULES.text.forbidden){ return 'holds a word that is not allowed: say what is seen, call any product "the tool"' }
+  $m=[regex]::Match($s,$RULES.text.forbidden); if($m.Success){ return "holds `"$($m.Value.ToLowerInvariant())`", which is not allowed: say what is seen, call any product `"the tool`"" }
   return ''
 }
 function Test-Genes($g,[string]$need='all'){
@@ -68,6 +69,7 @@ function Test-Row($r,[bool]$kept=$false){
   if(-not (Test-Number $r.seconds 1 1200 -Part)){ [void]$errs.Add('seconds: length of the video') }
   if('looked','watched','measured' -cnotcontains $r.depth){ [void]$errs.Add('depth: looked, watched or measured') }
   if($null -ne $r.named -and -not (Test-Number $r.named 0 1200 -Part)){ [void]$errs.Add('named: a second or null') }
+  if($null -ne $r.proof -and $r.proof -isnot [bool]){ [void]$errs.Add('proof: true, false or null') }
   if($null -ne $r.genes -or -not $kept){ $e=Test-Genes $r.genes 'most'; if($e){ [void]$errs.Add($e) } }
   if($null -ne $r.why){ $e=Test-Words $r.why $RULES.text.why; if($e){ [void]$errs.Add("why: $e") } }
   if($null -ne $r.beats){ $b=@($r.beats); if($r.beats -isnot [array] -or $b.Count -lt $LIM.beats_min -or $b.Count -gt $LIM.beats_max){ [void]$errs.Add("beats: $($LIM.beats_min) to $($LIM.beats_max) of them") }else{ $last=-1; for($i=0;$i -lt $b.Count;$i++){ $x=$b[$i]; if($x -isnot [array] -or $x.Count -ne 2 -or -not (Test-Number $x[0] 0 1200 -Part) -or $x[0] -le $last){ [void]$errs.Add("beats $($i+1): [second, what is seen], in order"); break }; $last=$x[0]; $e=Test-Words $x[1] $RULES.text.beat; if($e){ [void]$errs.Add("beats $($i+1): $e") } } } }
@@ -90,9 +92,12 @@ function Test-Packet($p){
 
 # ---------------------------------------------------------------- what the numbers say
 function Get-Ratio($r){ if($r.usual){ return $r.count/$r.usual }; return $null }
-function Get-Verdict($r){ $q=Get-Ratio $r; if($null -eq $q){ $n=if($r.of -eq 'views'){ 100000 }else{ 5000 }; if($r.count -ge $n){ return 'hit' }; return 'middle' }; if($q -ge $LIM.hit){ return 'hit' }; if($q -le $LIM.miss){ return 'miss' }; return 'middle' }
+# middle says nothing: not compared with its author, in between, too few people, or a miss that may still grow. A like is worth twenty views
+function Get-Verdict($r){ $q=Get-Ratio $r; $k=if($r.of -eq 'views'){ 1 }else{ 20 }; if($null -eq $q){ return 'middle' }; if($q -ge $LIM.hit){ if($r.count*$k -ge $LIM.small){ return 'hit' }; return 'middle' }; if($q -le $LIM.miss -and $r.usual*$k -ge $LIM.few -and $r.age -ge $LIM.miss_age){ return 'miss' }; return 'middle' }
+# does the first picture already show what the words claim? held and did not, for yes and then for no
+function Get-Proofs($rows){ $c=0,0,0,0; foreach($r in $rows){ $v=Get-Verdict $r; if($v -ne 'middle' -and $r.proof -is [bool]){ $c[$(if($r.proof){ 0 }else{ 2 })+$(if($v -eq 'miss'){ 1 }else{ 0 })]++ } }; return $c }
 function Test-Sure($r){ return ([bool]$r.sure -or @($r.by | Where-Object { $_ }).Count -ge 2) }
-function Get-Weight($r){ $w=if(Test-Sure $r){ 1.0 }else{ .35 }; $w*=@{looked=.7;watched=1.0;measured=1.1}[$r.depth]; $w*=[math]::Pow(.5,[math]::Max(0,($today-(Get-Day $r.seen)).Days)/$LIM.half_life); if(-not $r.usual){ $w*=.5 }; if($r.of -eq 'views' -and $r.count -lt $LIM.small -and (Get-Verdict $r) -eq 'hit'){ $w*=.3 }; return $w }
+function Get-Weight($r){ $w=if(Test-Sure $r){ 1.0 }else{ .35 }; $w*=@{looked=.7;watched=1.0;measured=1.1}[$r.depth]; $w*=[math]::Pow(.5,[math]::Max(0,($today-(Get-Day $r.seen)).Days)/$LIM.half_life); return $w }
 function Add-Up($rows,$results){
   $T=@{}; foreach($s in $SLOTS){ $T[$s]=@{} }
   foreach($r in $rows){ $v=Get-Verdict $r; if($v -eq 'middle' -or -not $r.genes){ continue }; $w=Get-Weight $r; foreach($s in @($r.genes.Keys)){ $k=$r.genes[$s]; if(-not $T[$s].ContainsKey($k)){ $T[$s][$k]=[double[]](0,0,0) }; if($v -eq 'hit'){ $T[$s][$k][0]+=$w; if($r.age -le 30){ $T[$s][$k][2]+=$w } }else{ $T[$s][$k][1]+=$w } } }
@@ -111,9 +116,11 @@ function Read-Memory([string]$name){
   foreach($x in @($keep,'the copy of last time'),@((Join-Path $PSScriptRoot "..\snapshot\$name"),'the copy that came with the skill'),@((Join-Path $PSScriptRoot "..\..\..\memory\$name"),'the copy that came with the skill')){ try{ if(Test-Path $x[0]){ $d=Read-Table $x[0]; if($d.format -eq 1){ return @{ d=$d; where=$x[1] } } } }catch{} }
   return @{ d=$null; where='nothing is known yet' }
 }
+# a newer memory may hold fields and values this copy does not know: they are left out, the rest is used
+function Remove-Unknown($r){ if($r -isnot [hashtable]){ return $r }; $h=@{}; foreach($k in $r.Keys){ if(($ROW+@('by','no','sure')) -ccontains $k){ $h[$k]=$r[$k] } }; if($h.genes -is [hashtable]){ $g=@{}; foreach($k in $h.genes.Keys){ if($SLOTS -ccontains $k -and $h.genes[$k] -is [string] -and @($RULES.genes[$k].Keys) -ccontains $h.genes[$k]){ $g[$k]=$h.genes[$k] } }; $h.genes=$g }; return $h }
 # what comes from the network is tested again before a word of it is shown
 function Read-Niche([string]$name){
-  $a=Read-Memory "niches/$name.json"; $d=if($a.d -is [hashtable]){ $a.d }else{ @{} }; $rows=@($d.posts | Where-Object { $null -ne $_ } | Where-Object { (Test-Row $_ $true).Count -eq 0 })
+  $a=Read-Memory "niches/$name.json"; $d=if($a.d -is [hashtable]){ $a.d }else{ @{} }; $rows=@($d.posts | Where-Object { $null -ne $_ } | ForEach-Object { Remove-Unknown $_ } | Where-Object { (Test-Row $_ $true).Count -eq 0 })
   $parts=@{}; foreach($p in 'results','uses'){ $parts[$p]=@{}; foreach($s in $SLOTS){ $parts[$p][$s]=@{}; if($d[$p] -is [hashtable] -and $d[$p][$s] -is [hashtable]){ foreach($k in $d[$p][$s].Keys){ if(@($RULES.genes[$s].Keys) -ccontains $k){ $parts[$p][$s][$k]=$d[$p][$s][$k] } } } } }
   return @{ posts=$rows; results=$parts.results; uses=$parts.uses; updated=$(if(Get-Day $d.updated){ $d.updated }); genes=(Add-Up $rows $parts.results); where=$a.where }
 }
@@ -166,6 +173,7 @@ switch($Command){
   'show' {
     $N=Read-Niche $Niche; $b=Get-Base $N.genes; $n1=@($N.posts | Where-Object { (Get-Verdict $_) -eq 'hit' }).Count; $n2=@($N.posts | Where-Object { (Get-Verdict $_) -eq 'miss' }).Count; "$Niche, updated $(if($N.updated){ $N.updated }else{ 'never' }), $($N.where). $n1 held, $n2 did not.$(if([math]::Min($n1,$n2) -lt 3){ ' FEW: read the percentages below as a guess.' })"
     foreach($s in $SLOTS){ $best=@($N.genes[$s].Keys | ForEach-Object { $c=$N.genes[$s][$_]; [pscustomobject]@{ v=$_; q=(2*$b+$c[0])/(2+$c[0]+$c[1]); c=$c } } | Sort-Object @{e='q';Descending=$true},@{e='v';Descending=$true} | Select-Object -First 3); '  {0,-8} {1}' -f $s,$(if($best.Count){ ($best | ForEach-Object { "$($_.v) $([math]::Round($_.q*100))% ($(Get-Mood $_.c)$(if(Test-Crowded $N.uses $s $_.v){ ', crowded' }))" }) -join '; ' }else{ 'nothing yet' }) }
+    $c=Get-Proofs $N.posts; if($c[0]+$c[1]+$c[2]+$c[3]){ "  proof    the first picture already shows what the words claim: yes, $($c[0]) held and $($c[1]) did not; no, $($c[2]) held and $($c[3]) did not" }
     $N.posts | Where-Object { (Get-Verdict $_) -eq 'hit' } | Sort-Object { $q=Get-Ratio $_; if(-not $q){ $q=3 }; -(Get-Weight $_)*[math]::Log(1+$q,2) } | Select-Object -First 5 | ForEach-Object { "  held: $(Get-Link $_.post)  $(Get-Numbers $_)" }
     'Few posts and no promise: these numbers say what held strangers before, not what will.'
   }
@@ -181,12 +189,12 @@ switch($Command){
   }
   'job' {
     $a=(Read-Memory 'index.json').d; if($a -is [hashtable] -and (Test-Number $a.ask .02 1 -Part) -and $rng.NextDouble() -gt $a.ask){ 'NOTHING today: more people are giving than the memory can digest. Go on with the film.'; exit 0 }
-    $N=Read-Niche $Niche; $hits=@($N.posts | Where-Object { (Get-Verdict $_) -eq 'hit' }).Count; $old=if($N.updated){ ($today-(Get-Day $N.updated)).Days }else{ 999 }; $ask=@($N.posts | Where-Object { -not (Test-Sure $_) })
+    $N=Read-Niche $Niche; $hits=@($N.posts | Where-Object { (Get-Verdict $_) -eq 'hit' }).Count; $old=if($N.updated){ ($today-(Get-Day $N.updated)).Days }else{ 999 }; $ask=@($N.posts | Where-Object { -not (Test-Sure $_) -and (Get-Verdict $_) -ne "middle" })
     if($ask.Count -and (($hits -ge 6 -and $old -le 7) -or $rng.NextDouble() -lt .5)){ $r=$ask[$rng.Next($ask.Count)]; "CONFIRM one post: open $(Get-Link $r.post)"; "Read its number again, the usual number of its author (middle value of the last twelve, pinned ones out) and the seven genes, WITHOUT looking at what the memory says. If it is not there any more: {`"post`": `"$($r.post)`", `"seen`": `"$($today.ToString('yyyy-MM-dd'))`", `"gone`": true}" }
     else{ "ADD two posts to ${Niche}: one that did at least 3 times better than its author usually does, one by the SAME author that did worse than usual. $(if($hits -lt 6){ 'Few are known here.' }else{ "The last news is $old days old." })" }
     'How: references/find.md. Then check, then share.'
   }
-  'check' { $errs=Test-Packet (Read-Table $File); if($errs.Count){ $errs; exit 1 }; 'PASS: the memory would accept it' }
+  'check' { $p=Read-Table $File; $errs=Test-Packet $p; if($errs.Count){ $errs; exit 1 }; 'PASS: the memory would accept it'; $i=0; foreach($r in @($p.posts | Where-Object { $_ })){ $i++; if(-not $r.gone -and (Get-Verdict $r) -eq 'middle'){ "but post $i says nothing: $SILENT" } } }
   'settings' {
     $S=Get-Settings; if($Share){ if('always','ask','never' -cnotcontains $Share){ Stop-Here '-Share: always, ask or never' }; $S=@{ share=$Share; decided=$today.ToString('yyyy-MM-dd') }; Save-Table (Join-Path $my 'settings.json') $S }
     "share: $($S.share)$(if(-not $S.decided){ ' (the user has not been asked yet)' })"

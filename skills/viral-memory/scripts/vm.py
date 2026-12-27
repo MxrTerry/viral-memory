@@ -15,8 +15,9 @@ import argparse, datetime, json, math, os, random, re, subprocess, sys, tempfile
 HERE = os.path.dirname(os.path.abspath(__file__))
 HOME = os.path.join(os.environ.get('VM_HOME') or os.path.expanduser('~'), '.viral-memory')
 SLOTS = ['opening', 'engine', 'pace', 'letters', 'sound', 'camera', 'ending']
-ROW = {'post', 'topic', 'seen', 'age', 'of', 'count', 'usual', 'sends', 'comments', 'seconds', 'depth', 'genes', 'named', 'beats', 'why', 'gone'}
+ROW = {'post', 'topic', 'seen', 'age', 'of', 'count', 'usual', 'sends', 'comments', 'seconds', 'depth', 'genes', 'named', 'proof', 'beats', 'why', 'gone'}
 KEPT = {'by', 'no', 'sure'}
+SILENT = 'no usual number, or between .8 and 3 times it, or too few views, or a miss younger than 7 days. Leave it out'
 
 
 def load_json(path):
@@ -42,8 +43,9 @@ def check_text(s, most, R):
         return 'must be 3 to %d characters' % most
     if not re.match(T['allowed'], s) or '\n' in s:
         return 'holds a character that is not allowed: plain English letters, numbers and . , : ; ( ) % + ! ? - only'
-    if re.search(T['forbidden'], s):
-        return 'holds a word that is not allowed: say what is seen, call any product "the tool"'
+    m = re.search(T['forbidden'], s)
+    if m:
+        return 'holds "%s", which is not allowed: say what is seen, call any product "the tool"' % m.group(0).lower()
     return ''
 
 
@@ -125,6 +127,8 @@ def check_row(r, R, today, kept=False):
         E.append('depth: looked, watched or measured')
     if r.get('named') is not None and not number(r['named'], 0, 1200, False):
         E.append('named: a second or null')
+    if r.get('proof') is not None and not isinstance(r['proof'], bool):
+        E.append('proof: true, false or null')
     if r.get('genes') is not None or not kept:
         e = check_genes(r.get('genes'), R, 'most')
         if e:
@@ -184,10 +188,13 @@ def ratio(r):
 
 
 def verdict(r, R):
-    q, L = ratio(r), R['limits']
+    """Middle says nothing: not compared with its author, in between, too few people, or a miss that may still grow. A like is worth twenty views."""
+    q, L, k = ratio(r), R['limits'], 1 if r['of'] == 'views' else 20
     if q is None:
-        return 'hit' if r['count'] >= (100000 if r['of'] == 'views' else 5000) else 'middle'
-    return 'hit' if q >= L['hit'] else 'miss' if q <= L['miss'] else 'middle'
+        return 'middle'
+    if q >= L['hit']:
+        return 'hit' if r['count'] * k >= L['small'] else 'middle'
+    return 'miss' if q <= L['miss'] and r['usual'] * k >= L['few'] and r['age'] >= L['miss_age'] else 'middle'
 
 
 def sure(r):
@@ -197,11 +204,8 @@ def sure(r):
 def weight(r, R, today):
     w = (1 if sure(r) else .35) * {'looked': .7, 'watched': 1, 'measured': 1.1}[r['depth']]
     w *= .5 ** (max(0, (today - as_day(r['seen'])).days) / R['limits']['half_life'])
-    if not r.get('usual'):
-        w *= .5
-    if verdict(r, R) == 'hit' and r['of'] == 'views' and r['count'] < R['limits']['small']:
-        w *= .3
     return w
+
 
 
 def add_up(rows, results, R, today):
@@ -223,6 +227,16 @@ def add_up(rows, results, R, today):
             c[0] += v[0]
             c[1] += v[1]
     return {s: {k: [round(c[0], 2), round(c[1], 2), round(c[2] / c[0], 2) if c[0] else 0] for k, c in sorted(T[s].items())} for s in SLOTS}
+
+
+def proofs(rows, R):
+    """Does the first picture already show what the words claim? [held, did not] for yes, then for no."""
+    n = {True: [0, 0], False: [0, 0]}
+    for r in rows:
+        v = verdict(r, R)
+        if v != 'middle' and isinstance(r.get('proof'), bool):
+            n[r['proof']][v == 'miss'] += 1
+    return n[True] + n[False]
 
 
 def base(T):
@@ -283,11 +297,21 @@ def appetite(R):
     return a if number(a, .02, 1, False) else 1
 
 
+def tidy(r, R):
+    """A newer memory may hold fields and values this copy does not know: they are left out, the rest is used."""
+    if not isinstance(r, dict):
+        return r
+    r = {k: v for k, v in r.items() if k in ROW | KEPT}
+    if isinstance(r.get('genes'), dict):
+        r['genes'] = {k: v for k, v in r['genes'].items() if k in SLOTS and isinstance(v, str) and v in R['genes'][k]}
+    return r
+
+
 def safe_niche(name, R, today):
     """What comes from the network is tested again before a word of it is shown."""
     d, where = read('niches/%s.json' % name, R)
     d = d if isinstance(d, dict) else {}
-    rows = [r for r in d.get('posts', []) if not check_row(r, R, today, True)]
+    rows = [r for r in (tidy(r, R) for r in d.get('posts', [])) if not check_row(r, R, today, True)]
     clean = lambda t: {s: {k: v for k, v in (t.get(s) or {}).items() if k in R['genes'][s]} for s in SLOTS} if isinstance(t, dict) else {s: {} for s in SLOTS}
     res, uses = clean(d.get('results')), clean(d.get('uses'))
     return {'posts': rows, 'results': res, 'uses': uses, 'updated': d.get('updated') if as_day(d.get('updated')) else None, 'genes': add_up(rows, res, R, today)}, where
@@ -411,6 +435,9 @@ def main():
         for s in SLOTS:
             best = sorted(((2 * b + c[0]) / (2 + c[0] + c[1]), v, c) for v, c in T[s].items())[::-1][:3]
             print('  %-8s %s' % (s, '; '.join('%s %d%% (%s%s)' % (v, round(q * 100), mood(c), ', crowded' if crowded(N['uses'], s, v) else '') for q, v, c in best) or 'nothing yet'))
+        c = proofs(N['posts'], R)
+        if sum(c):
+            print('  proof    the first picture already shows what the words claim: yes, %d held and %d did not; no, %d held and %d did not' % tuple(c))
         for r in sorted((r for r in N['posts'] if verdict(r, R) == 'hit'), key=lambda r: -weight(r, R, today) * math.log2(1 + (ratio(r) or 3)))[:5]:
             print('  held: %s  %s' % (link(r['post'], R), numbers(r)))
         print('Few posts and no promise: these numbers say what held strangers before, not what will.')
@@ -455,7 +482,7 @@ def main():
         N, where = safe_niche(o.niche, R, today)
         hits = [r for r in N['posts'] if verdict(r, R) == 'hit']
         old = (today - as_day(N['updated'])).days if N['updated'] else 999
-        ask = [r for r in N['posts'] if not sure(r)]
+        ask = [r for r in N['posts'] if not sure(r) and verdict(r, R) != 'middle']
         if ask and (len(hits) >= 6 and old <= 7 or random.random() < .5):
             r = random.choice(ask)
             print('CONFIRM one post: open %s\nRead its number again, the usual number of its author (middle value of the last twelve, pinned ones out) and the seven genes, WITHOUT looking at what the memory says. If it is not there any more: {"post": "%s", "seen": "%s", "gone": true}' % (link(r['post'], R), r['post'], today))
@@ -464,8 +491,12 @@ def main():
         print('How: references/find.md. Then check, then share.')
 
     elif o.command == 'check':
-        E = check_packet(load_json(o.file), R, today)
+        p = load_json(o.file)
+        E = check_packet(p, R, today)
         print('\n'.join(E) if E else 'PASS: the memory would accept it')
+        for i, r in enumerate([] if E else p.get('posts', [])):
+            if not r.get('gone') and verdict(r, R) == 'middle':
+                print('but post %d says nothing: %s' % (i + 1, SILENT))
         sys.exit(1 if E else 0)
 
     elif o.command == 'settings':

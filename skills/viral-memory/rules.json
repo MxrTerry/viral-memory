@@ -54,7 +54,8 @@
       "story-turn": "something happens to somebody, and turns",
       "evidence-page": "a claim, then the proof laid out for you to check",
       "hidden-detail": "something was in the picture all along",
-      "day-followed": "a stretch of time with somebody"
+      "day-followed": "a stretch of time with somebody",
+      "opinion-told": "one person says what they think, with nothing to check"
     },
     "pace": {
       "one-shot": "no cut",
@@ -98,7 +99,8 @@
       "screen-recording": "a computer or a phone",
       "drawn": "graphics or animation",
       "tracking": "it follows",
-      "drone": "from the air"
+      "drone": "from the air",
+      "found-footage": "pictures filmed by others: films, archive, clips"
     },
     "ending": {
       "reveal": "the last seconds hold the best thing",
@@ -106,6 +108,7 @@
       "ask-comment": "write a word",
       "ask-send": "send it to somebody",
       "ask-save": "keep it for later",
+      "ask-follow": "follow the page",
       "joke": "a laugh",
       "open-question": "it leaves you with a question",
       "offer": "what to buy, book or visit",
@@ -125,7 +128,7 @@
   },
   "limits": {
     "posts": 8, "beats_min": 3, "beats_max": 10, "packets_a_day": 6, "account_days": 30,
-    "hit": 3, "miss": 0.8, "small": 10000,
+    "hit": 3, "miss": 0.8, "small": 10000, "few": 2000, "miss_age": 7,
     "keep_hits": 48, "keep_misses": 24, "a_cell": 3, "bytes": 49152, "half_life": 45, "too_old": 120, "classics": 4
   }
 }

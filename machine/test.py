@@ -51,11 +51,20 @@ CASES = [
     ('unknown gene', pk(row(1, genes=dict(g, opening='magic'))), False), ('six genes', pk(row(1, genes={k: v for k, v in g.items() if k != 'pace'})), True), ('no engine', pk(row(1, genes={k: v for k, v in g.items() if k != 'engine'})), False), ('four genes', pk(row(1, genes={k: v for k, v in g.items() if k not in ('pace', 'sound', 'ending')})), False), ('six genes in a recipe', pk(used=[{k: v for k, v in g.items() if k != 'pace'}]), False), ('genes as a list', pk(row(1, genes=['pace'])), False),
     ('a field of the server', pk(row(1, sure=True)), False), ('a witness invented', pk(row(1, by=['a', 'b'])), False), ('unknown field', pk(row(1, note='hello')), False), ('post with a path', pk(row(1, post='ig:../../x')), False), ('unknown platform', pk(row(1, post='zz:12345678901')), False),
     ('unknown niche', dict(pk(row(1)), niche='../index'), False), ('niche as a list', dict(pk(row(1)), niche=['food-cooking']), False), ('same post twice', pk(row(1), row(1)), False), ('nine posts', pk(*[row(i) for i in range(9)]), False), ('empty', pk(), False), ('posts as text', dict(pk(), posts='all'), False),
+    ('proof', pk(row(1, proof=True)), True), ('proof in words', pk(row(1, proof='yes')), False),
     ('beats in disorder', pk(row(1, beats=[[3, 'one two'], [1, 'three'], [2, 'four']])), False), ('strange platform in a result', pk(results=[{'genes': g, 'ratio': 2, 'days': 7, 'platform': ['ig']}]), False), ('three results', pk(results=[{'genes': g, 'ratio': 2, 'days': 7, 'platform': 'ig'}] * 3), False),
 ]
 for n, p, want in CASES:
     E = vm.check_packet(json.loads(json.dumps(p)), R, T0)
     ok(n + (' passes' if want else ' is refused'), (not E) == want, E if want and E else '')
+
+V = lambda **k: vm.verdict(row(1, **k), R)
+ok('what says nothing is not counted', V(usual=None) == 'middle' and V(count=2321, usual=438) == 'middle' and V(count=310, usual=438) == 'middle' and V(count=9000, usual=20000, age=3) == 'middle' and V(count=60000, usual=50000) == 'middle')
+ok('what held and what did not', V(count=15000, usual=438) == 'hit' and V(count=9000, usual=20000, age=8) == 'miss' and V(of='likes', count=600, usual=100) == 'hit')
+ok('the first picture that proves', vm.proofs([row(1, proof=True), row(2, proof=False, count=9000), row(3)], R) == [1, 0, 0, 1])
+ok('the word that is refused is named', 'you must' in vm.check_text('You must see it', 100, R))
+Z = vm.tidy(dict(row(1), later=1, genes=dict(row(1)['genes'], ending='invented-later')), R)
+ok('a newer memory can still be read', 'later' not in Z and 'ending' not in Z['genes'] and not vm.check_row(dict(Z, by=['a']), R, T0, True))
 
 # 2. the gate
 OLD = T0 - datetime.timedelta(400)
@@ -121,6 +130,16 @@ D = [vm.draw(E, [('craft-making', O)], [], R, T0, random.Random(i), 'fresh') for
 D = [tuple(d['genes'][s] for s in vm.SLOTS) for d in D]
 most = max(D.count(x) for x in set(D))
 ok('a thousand draws are different', len(set(D)) > 500 and most < 20, '%d different recipes, the commonest %d times' % (len(set(D)), most))
+REAL = os.path.join(HERE, '..', 'memory', 'niches')
+W = {os.path.basename(f)[:-5]: vm.load_json(f) for f in sorted(glob.glob(os.path.join(REAL, '*.json')))}
+for n in W:  # the memory as it is today: a niche that knows little gives fewer different recipes, and we say it
+    X = [vm.draw(W[n], [(m, W[m]) for m in W if m != n], [], R, T0, random.Random(i), 'fresh') for i in range(1000)]
+    if None in X:
+        continue
+    X = [tuple(d['genes'][s] for s in vm.SLOTS) for d in X]
+    top = max(X.count(x) for x in set(X))
+    held = sum(vm.verdict(r, R) == 'hit' for r in W[n]['posts'])
+    ok('the real memory of %s, a thousand people today' % n, top < 200, '%d posts that held, %d different recipes, the commonest %d times' % (held, len(set(X)), top))
 H = []
 for i in range(12):
     d = vm.draw(E, [('craft-making', O)], H, R, T0, random.Random(i), 'fresh')
